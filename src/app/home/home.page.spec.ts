@@ -1,19 +1,315 @@
-import type { ComponentFixture } from '@angular/core/testing';
-import { TestBed } from '@angular/core/testing';
-
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { HomePage } from './home.page';
+import { EdadService } from '../services/edad.service';
+import { EntradaService, ResultadoEntrada } from '../services/entrada.service';
 
+// Agrupa todas las pruebas relacionadas con la página principal.
 describe('HomePage', () => {
+  // "component" es la instancia de la página que se está probando.
   let component: HomePage;
+  // "fixture" conecta la instancia del componente con su plantilla HTML.
   let fixture: ComponentFixture<HomePage>;
+  // Mock de la función del servicio que valida el código de entrada.
+  // Se controla en cada prueba para simular respuestas correctas o errores.  
+  // ---> ReturnType<typeof vi.fn> obtiene automáticamente el tipo de dato que devuelve vi.fn() y lo utiliza como tipo para la variable validarEntrada.
+  // De esta forma, TypeScript sabe que la variable contiene una función simulada de Vitest y permite usar métodos como mockResolvedValue, mockRejectedValue o mockReturnValue.
+  let validarEntrada: ReturnType<typeof vi.fn>;
 
-  beforeEach(async () => {
+  beforeEach(() => {
+    // Se crea una función simulada nueva antes de cada prueba para evitar que las llamadas o resultados de una prueba afecten a otra.
+    validarEntrada = vi.fn();
+
+    // Configura el entorno de pruebas de Angular. Se importa HomePage y se sustituye EntradaService por un objeto simulado.
+    TestBed.configureTestingModule({
+      imports: [HomePage],
+      providers: [
+        { provide: EntradaService, useValue: { validarEntrada } },
+      ],
+    });
+
+    // Crea la página y obtiene tanto su instancia como su representación DOM.
     fixture = TestBed.createComponent(HomePage);
     component = fixture.componentInstance;
+
+    // Ejecuta el ciclo inicial de Angular para renderizar la plantilla.
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  afterEach(() => {
+    // Devuelve los temporizadores reales después de cada prueba. Esto evita
+    // que los fake timers utilizados en una prueba afecten a las siguientes.
+    vi.useRealTimers();
+  });
+
+  // Comprueba que el componente se crea y que su contenido principal aparece.
+  it('crea la página y muestra el formulario principal', () => {
     expect(component).toBeTruthy();
+    // TODO - Obsrevamos el elemento con selector "ion-card-title", solo tenemos uno en este caso
+    
+  });
+
+  // Estas pruebas comprueban reglas que no necesitan consultar servicios.
+  describe('reglas síncronas', () => {
+    // TODO - Una persona menor de 18 años no puede acceder.
+    it('rechaza 17 años', () => {
+      
+    });
+
+    // TODO - La edad mínima permitida es exactamente 18 años.
+    it('acepta exactamente 18 años', () => {
+      
+    });
+
+    // TODO - También se aceptan personas que superan la edad mínima.
+    it('acepta una edad superior a 18 años', () => {
+      
+    });
+
+    // TODO - Si faltan campos obligatorios, se muestra un error y no se consulta el servicio porque la solicitud se detiene antes.
+    it('no solicita acceso cuando faltan datos obligatorios', async () => {
+      // Llamar a solicitarAcceso
+  
+      /* Controlar los valores de estado y mensjae
+       * Comprobar que validarEntrada se puede llamar
+       */
+
+    });
+
+    // TODO - Una persona menor de edad se rechaza antes de validar su código.
+    it('rechaza una persona menor antes de consultar la entrada', async () => {
+      // Añadir valores necesarios del componente
+
+      // Llamar a solicitarAcceso
+  
+      /* Controlar los valores de estado y mensjae
+       * Comprobar que validarEntrada se puede llamar
+       */
+    });
+  });
+
+  // TODO - Comprueba la comunicación entre HomePage y EntradaService.
+  describe('colaboración con EntradaService', () => {
+    // Prepara datos válidos reutilizables en las pruebas del servicio.
+    const prepararFormulario = (): void => {
+      component.nombre = 'Alex García';
+      component.anyoNacimiento = new Date().getFullYear() - 25;
+      component.codigoEntrada = 'FEST-2026';
+    };
+
+    // TODO - Simula una promesa correcta y verifica el estado de carga y el resultado.
+    it('indica carga y procesa una promesa resuelta', async () => {
+      // Definir los valores de ResultadoEntrada para una entrada autorizada
+      
+      // Resolver el mock con ResultadoEntrada
+      
+      // Definir los valores del component
+
+      /* Llamar a solicitarAcceso
+       * Comprobar el estado cargando
+       * Esperar a que termine la solicitud
+       */
+      
+
+      /* Comprobar que validarEntrada se llame una vez
+       * Comprobar pasándole el valor FEST-2026 a validarEntrada
+       * Controlar los valores que deben tener estado y mensaje
+       */
+
+    });
+
+    // TODO - Una respuesta recibida correctamente también puede indicar que el
+    // código no está autorizado; en ese caso se muestra el rechazo.
+    it('muestra el rechazo de una entrada válida para la persona', async () => {
+      // Resolver el mock con valores de rechazo
+      
+      // Definir los valores del component
+
+      // Llamar a solicitarAcceso
+
+      //Controlar los valores que deben tener estado y mensaje
+
+    });
+
+    // Convierte un fallo de la promesa en un mensaje de error que el usuario
+    // puede ver, en lugar de dejar la interfaz en estado de carga.
+    it('convierte un rechazo de la promesa en un error visible', async () => {
+      // Comprobar el valor del mock si hay un Error
+      
+      // Definir los valores del component
+
+      // Llamar a solicitarAcceso
+
+      //Controlar los valores que deben tener estado y mensaje
+
+    });
+  });
+
+  // Comprueba el resultado que se muestra en la plantilla y el comportamiento
+  // del mensaje temporal que desaparece mediante un temporizador.
+  describe('DOM y timers', () => {
+    
+    /* TODO - Después de una respuesta autorizada, el resultado debe aparecer en el
+     * DOM con la clase CSS que representa un estado correcto.
+     */
+    it('pinta el resultado en el DOM después de una respuesta correcta', async () => {
+      // Resolver el mock con los valores cuando hay acceso concedido
+      
+      // Definir los valores del component
+
+      // Llamar a solicitarAcceso
+
+      // Detectar los cambios del fixture
+
+      //Observamos el selector con class="result"
+
+      // Comprobar los valores para textContent y classList
+
+    });
+
+    // TODO - Comprueba que la plantilla muestra los campos, textos y ayuda necesarios
+    // para que el usuario pueda completar y enviar el formulario.
+    it('muestra los campos y textos principales del formulario', () => {
+      // Crear una variable "html" de tipo HTMLElement
+      
+      /* Comprobar que el ion-card-title contiene el texto "Valida tu entrada"
+       * textContent debe contener "Nombre"
+       * textContent debe contener "Año de nacimiento"
+       * textContent debe contener "Código de entrada"
+       */
+      
+      /* Comprobar el textContent del ion-button sea "Solicitar acceso" 
+       * Comprobar que el elemento con id="codigo-entrada-ayuda" contenga el texto "FEST-2026"
+       */
+
+    });
+
+    // TODO - Verifica que el formulario refleja visualmente que la solicitud está en
+    // curso, deshabilitando el botón y mostrando el spinner de carga.
+    it('muestra el estado de carga mientras valida la entrada', async () => {
+      /* DONE - En la llamada asíncrona necesitamos observar dos momentos diferentes
+       *     1- Mientras se está consultando la entrada
+       *     2- Cuando la consulta termina
+       * Con esto creamos una promesa que queda pendiente.
+       */
+      let resolver!: (resultado: ResultadoEntrada) => void;
+      validarEntrada.mockReturnValue(
+        new Promise<ResultadoEntrada>((resolve) => {
+          resolver = resolve;
+        }),
+      );
+
+      // Definir los valores del component
+
+      // Llamar a solicitarAcceso
+
+      // Detectar los cambios del fixture
+
+      // Guardar en una variable el primer ion-button como ---> as HTMLElement & { disabled: boolean }
+      
+      // guardar en una variable el ion-spinner
+      
+      /* Comprobar el estado cargando
+       * Comprobar que boton.disabled es true
+       * Comprobar que el spinner no sea null
+       * Comprobar que el textContent contenga "Consultando"
+       */
+      
+      // Modificar los valores de resolver para que autorizada sea true y el mensaje "Acceso concedido"
+
+      // Esperar la solicitud (variable que recoge lo que devuelve solicitarAcceso)
+      
+    });
+
+    // TODO - Comprueba que una entrada rechazada se muestra en el DOM con el mensaje
+    // recibido y las clases y atributos HTML correspondientes al error.
+    it('pinta el resultado con la clase de error', async () => {
+      // Resolver el mock de validarEntrada siendo autorizada false y el mensaje "Código rechazado"
+      
+      // Definir los valores del component
+
+      // Llamar a solicitarAcceso
+
+      // Detectar los cambios del fixture
+
+      // Definir en una variable el valor del selector con class result as HTMLElement
+      
+      /* Comprobar textContent 
+       * Comprobar que classList sí contiene un class error
+       * Comprobar que el atributo aria-live sea polite
+       */
+
+    });
+
+    // TODO - Comprueba que la plantilla muestra un mensaje de error cuando faltan
+    // datos obligatorios antes de consultar el servicio de entradas.
+    it('muestra el error de formulario en el HTML', async () => {
+      // Llamar a solicitarAcceso
+
+      // Detectar los cambios del fixture
+
+      // Definir en una variable el valor del selector con class result as HTMLElement
+
+      /* Comprobar textContent 
+       * Comprobar que classList sí contiene un class error
+       */
+    });
+
+    // TODO- Los temporizadores simulados permiten avanzar el tiempo manualmente y
+    // comprobar que el aviso permanece 4 segundos y después se limpia.
+    it('borra el aviso cuando avanza el timer controlado', async () => {
+      // Hacer uso de un timer falso
+      
+      // Resolver el mock para autorizada true y mensaje "Temporal"
+      
+      // Definir los valores del component
+
+      /* Esperar la llamada a solicitarAcceso
+       * Avanzar el tiempo hasta 3999
+       * Comprobar que el mensaje sea Temporal
+       */
+      
+      /* Avanzar 1ms
+       * Comprobar que estado es inicial
+       * Comprobar que mensaje sea ""
+       */
+      
+    });
+  });
+
+  // TODO - Comprueba que Angular permite reemplazar EntradaService por un mock mediante
+  // inyección de dependencias, algo útil para aislar la página en una prueba.
+  it('permite sustituir EdadService mediante el inyector', async () => {
+    /* Este mock de edadSErvice devuelve valores controlados para comprobar qué datos recibe la página sin utilizar la implementación real del servicio.
+     * Simula las llamadas a los métodos y sus respuestas
+     */
+    
+    // Crear un mock de entradaService permite que el flujo termine sin llamar al servicio real: simula que el código está autorizado.
+  
+
+    // Se reinicia el módulo anterior para configurar esta prueba con otro proveedor de EdadService.
+    // TODO - Definir los providers
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [HomePage],
+      providers: [],
+    });
+
+    /* Se crea una segunda instancia de HomePage usando los servicios simulados.
+     * Definir mockFixture mediante TestBed y crear componente HomePage
+     * Definir mockComponent siendo este una nueva instancia de HomePage
+     * Definir los valores de mockComponent.nombre y mockComponent.codigoEntrada
+     */
+    
+
+    /* Al solicitar el acceso, la página debe utilizar las funciones del mock y completar el flujo como si la persona fuera mayor de edad.
+     * Llamar a solicitarAcceso con la nueva instancia
+     */
+
+    /* Comprobar que calcularEdad se puede llamar
+     * Comprobar que esMayorEdad se puede llamar con un valor (mismo valor definido en edadServiceMock)
+     * Comprobar que estado tenga el valor exito
+     */
+
   });
 });
