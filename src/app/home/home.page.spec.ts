@@ -1,8 +1,10 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, resetFakeAsyncZone, TestBed } from '@angular/core/testing';
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { HomePage } from './home.page';
 import { EdadService } from '../services/edad.service';
 import { EntradaService, ResultadoEntrada } from '../services/entrada.service';
+import { IonCardTitle } from '@ionic/angular';
+import { Title } from '@angular/platform-browser';
 
 // Agrupa todas las pruebas relacionadas con la página principal.
 describe('HomePage', () => {
@@ -104,7 +106,7 @@ describe('HomePage', () => {
 
     });
   });
-
+  
   // TODO - Comprueba la comunicación entre HomePage y EntradaService.
   describe('colaboración con EntradaService', () => {
     // Prepara datos válidos reutilizables en las pruebas del servicio.
@@ -116,88 +118,129 @@ describe('HomePage', () => {
 
     // TODO - Simula una promesa correcta y verifica el estado de carga y el resultado.
     it('indica carga y procesa una promesa resuelta', async () => {
+      
       // Definir los valores de ResultadoEntrada para una entrada autorizada
+      const resultatAutoritzat: ResultadoEntrada = {
+        autorizada: true,
+        mensaje: 'Acceso concedido',
+      };
       
       // Resolver el mock con ResultadoEntrada
-      
+      validarEntrada.mockResolvedValue(resultatAutoritzat);
+
       // Definir los valores del component
+      prepararFormulario();
 
       /* Llamar a solicitarAcceso
        * Comprobar el estado cargando
        * Esperar a que termine la solicitud
        */
-      
+      const solicitut = component.solicitarAcceso();
+      expect(component.estado).toBe('cargando');
+      await solicitut;
 
       /* Comprobar que validarEntrada se llame una vez
        * Comprobar pasándole el valor FEST-2026 a validarEntrada
        * Controlar los valores que deben tener estado y mensaje
        */
-
+      expect(validarEntrada).toHaveBeenCalledTimes(1);
+      expect(validarEntrada).toHaveBeenCalledWith('FEST-2026');
+      expect(component.estado).toBe('exito');
+      expect(component.mensaje).toBe('Acceso concedido')
     });
 
     // TODO - Una respuesta recibida correctamente también puede indicar que el
     // código no está autorizado; en ese caso se muestra el rechazo.
     it('muestra el rechazo de una entrada válida para la persona', async () => {
+      
       // Resolver el mock con valores de rechazo
+      validarEntrada.mockResolvedValue({ autorizada: false, mensaje: 'Código rechazado' })
       
       // Definir los valores del component
-
+      prepararFormulario();
+      
       // Llamar a solicitarAcceso
+      await component.solicitarAcceso();
 
       //Controlar los valores que deben tener estado y mensaje
+      expect(component.estado).toBe('error');
+      expect(component.mensaje).toBe('Código rechazado')
 
     });
 
     // Convierte un fallo de la promesa en un mensaje de error que el usuario
     // puede ver, en lugar de dejar la interfaz en estado de carga.
     it('convierte un rechazo de la promesa en un error visible', async () => {
+      
       // Comprobar el valor del mock si hay un Error
+      validarEntrada.mockRejectedValue(new Error('Fallo en la red'));
       
       // Definir los valores del component
-
+      prepararFormulario();
+      
       // Llamar a solicitarAcceso
-
+      await component.solicitarAcceso();
+      
       //Controlar los valores que deben tener estado y mensaje
-
+      expect(component.estado).toBe('error');
+      expect(component.mensaje).toBe('No se ha podido consultar la entrada. Inténtalo de nuevo.');
     });
   });
 
   // Comprueba el resultado que se muestra en la plantilla y el comportamiento
   // del mensaje temporal que desaparece mediante un temporizador.
   describe('DOM y timers', () => {
-    
+    const prepararFormulario = (): void => {
+      component.nombre = 'Alex García';
+      component.anyoNacimiento = new Date().getFullYear() - 25;
+      component.codigoEntrada = 'FEST-2026';
+    };
     /* TODO - Después de una respuesta autorizada, el resultado debe aparecer en el
      * DOM con la clase CSS que representa un estado correcto.
      */
     it('pinta el resultado en el DOM después de una respuesta correcta', async () => {
       // Resolver el mock con los valores cuando hay acceso concedido
+      validarEntrada.mockResolvedValue({autorizada: true, mensaje: 'Acceso concedido'});
       
       // Definir los valores del component
-
+      prepararFormulario();
+      
       // Llamar a solicitarAcceso
-
+      await component.solicitarAcceso();
+      
       // Detectar los cambios del fixture
-
+      fixture.detectChanges();
+      
       //Observamos el selector con class="result"
-
+      const resultat = fixture.nativeElement.querySelector('.result') as HTMLElement;
+      
       // Comprobar los valores para textContent y classList
-
+      expect(resultat.textContent).toContain('Acceso concedido');
+      expect(resultat.classList).toContain('success');
     });
 
     // TODO - Comprueba que la plantilla muestra los campos, textos y ayuda necesarios
     // para que el usuario pueda completar y enviar el formulario.
     it('muestra los campos y textos principales del formulario', () => {
+      
       // Crear una variable "html" de tipo HTMLElement
+      const html: HTMLElement = fixture.nativeElement;
       
       /* Comprobar que el ion-card-title contiene el texto "Valida tu entrada"
        * textContent debe contener "Nombre"
        * textContent debe contener "Año de nacimiento"
        * textContent debe contener "Código de entrada"
        */
-      
+      expect(html.querySelector('ion-card-title')?.textContent).toContain('Valida tu entrada');
+      expect(html.textContent).toContain('Nombre');
+      expect(html.textContent).toContain('Año de nacimiento');
+      expect(html.textContent).toContain('Código de entrada');
+
       /* Comprobar el textContent del ion-button sea "Solicitar acceso" 
        * Comprobar que el elemento con id="codigo-entrada-ayuda" contenga el texto "FEST-2026"
        */
+      expect(html.querySelector('ion-button')?.textContent?.trim()).toBe('Solicitar acceso');
+      expect(html.querySelector('#codigo-entrada-ayuda')?.textContent).toContain('FEST-2026');
 
     });
 
@@ -217,24 +260,38 @@ describe('HomePage', () => {
       );
 
       // Definir los valores del component
+      prepararFormulario();
 
       // Llamar a solicitarAcceso
+      const solicitut = component.solicitarAcceso();
 
       // Detectar los cambios del fixture
+      fixture.detectChanges();
 
       // Guardar en una variable el primer ion-button como ---> as HTMLElement & { disabled: boolean }
-      
+      const boto = fixture.nativeElement.querySelector('ion-button') as HTMLElement & { disabled: boolean };
+
       // guardar en una variable el ion-spinner
-      
+      const spinner = fixture.nativeElement.querySelector('ion-spinner');
+
       /* Comprobar el estado cargando
        * Comprobar que boton.disabled es true
        * Comprobar que el spinner no sea null
        * Comprobar que el textContent contenga "Consultando"
        */
+      expect(component.estado).toBe('cargando');
+      expect(boto.disabled).toBe(true);
+      expect(spinner).not.toBeNull();
+      expect(boto.textContent).toBe('Consultando');
       
       // Modificar los valores de resolver para que autorizada sea true y el mensaje "Acceso concedido"
+      resolver({
+        autorizada: true,
+        mensaje: 'Acceso concedido'
+      });
 
       // Esperar la solicitud (variable que recoge lo que devuelve solicitarAcceso)
+      await solicitut;
       
     });
 
