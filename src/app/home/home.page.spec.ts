@@ -46,45 +46,62 @@ describe('HomePage', () => {
   it('crea la página y muestra el formulario principal', () => {
     expect(component).toBeTruthy();
     // TODO - Obsrevamos el elemento con selector "ion-card-title", solo tenemos uno en este caso
-    
+    const titol = fixture.nativeElement.querySelector('ion-card-title');
+    expect(titol).toBeTruthy();
   });
 
   // Estas pruebas comprueban reglas que no necesitan consultar servicios.
   describe('reglas síncronas', () => {
     // TODO - Una persona menor de 18 años no puede acceder.
     it('rechaza 17 años', () => {
-      
+      const edat = 17;
+      expect(component.esMayorDeEdad(edat)).toBe(false);
     });
 
     // TODO - La edad mínima permitida es exactamente 18 años.
     it('acepta exactamente 18 años', () => {
-      
+      const edat = 18;
+      expect(component.esMayorDeEdad(edat)).toBe(true);
     });
 
     // TODO - También se aceptan personas que superan la edad mínima.
     it('acepta una edad superior a 18 años', () => {
-      
+      const edat = 19;
+      expect(component.esMayorDeEdad(edat)).toBe(true);
     });
 
     // TODO - Si faltan campos obligatorios, se muestra un error y no se consulta el servicio porque la solicitud se detiene antes.
     it('no solicita acceso cuando faltan datos obligatorios', async () => {
       // Llamar a solicitarAcceso
-  
+      await component.solicitarAcceso();
+      
       /* Controlar los valores de estado y mensjae
        * Comprobar que validarEntrada se puede llamar
        */
+      expect(component.estado).toBe('error');
+      expect(component.mensaje).toBe('Completa un nombre, un año válido y el código de entrada.');
+      expect(validarEntrada).not.toHaveBeenCalled();
 
     });
 
     // TODO - Una persona menor de edad se rechaza antes de validar su código.
     it('rechaza una persona menor antes de consultar la entrada', async () => {
       // Añadir valores necesarios del componente
+      const edat = 17;
+      component.nombre = 'Pep';
+      component.codigoEntrada = '44';
+      component.anyoNacimiento = new Date().getFullYear() - edat;
 
       // Llamar a solicitarAcceso
-  
+      await component.solicitarAcceso();
+
       /* Controlar los valores de estado y mensjae
        * Comprobar que validarEntrada se puede llamar
        */
+      expect(component.estado).toBe('error');
+      expect(component.mensaje).toBe('El acceso está reservado a personas mayores de edad.');
+      expect(validarEntrada).not.toHaveBeenCalled();
+
     });
   });
 
