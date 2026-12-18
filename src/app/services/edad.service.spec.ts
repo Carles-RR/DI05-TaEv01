@@ -22,6 +22,13 @@ describe('EdadService', () => {
 
   });
 
+   it('calcula la edad a partir del año de nacimiento', () => {
+    const edad = 20;
+    const anyoNacimiento = new Date().getFullYear() - edad;
+
+    expect(service.calcularEdad(anyoNacimiento)).toBe(edad);
+  });
+
   // TODO Comprueba los dos lados del límite de mayoría de edad: una persona de 17 años no cumple la condición y una de 18 sí la cumple.
   it('valida el límite de mayoría de edad', () => {
     
